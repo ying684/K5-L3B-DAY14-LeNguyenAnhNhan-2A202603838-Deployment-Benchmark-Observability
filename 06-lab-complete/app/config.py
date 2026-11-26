@@ -1,25 +1,44 @@
 """
-Config — 12-Factor: mọi cấu hình đọc từ biến môi trường.
-
-TODO (tiêu chí 9 — Config từ environment variables):
-  • Đọc các biến sau từ môi trường, có giá trị mặc định hợp lý khi chạy local:
-      PORT, ENVIRONMENT, AGENT_API_KEY, REDIS_URL,
-      RATE_LIMIT_PER_MINUTE, DAILY_BUDGET_USD (hoặc MONTHLY_BUDGET_USD)
-  • Không hard-code secret (API key thật, mật khẩu...) trong code.
-  • Liệt kê đủ các biến này trong .env.example.
+Config — 12-Factor: đọc toàn bộ cấu hình từ biến môi trường.
 """
-from dataclasses import dataclass
+import os
+from dotenv import load_dotenv
+
+load_dotenv(override=False)
 
 
-@dataclass
 class Settings:
-    # TODO: thay các giá trị cố định bên dưới bằng giá trị đọc từ biến môi trường
-    port: int = 8000
-    environment: str = "development"
-    agent_api_key: str = ""
-    redis_url: str = ""
-    rate_limit_per_minute: int = 10
-    daily_budget_usd: float = 1.0
+    @property
+    def port(self) -> int:
+        return int(os.getenv("PORT", "8000"))
+
+    @property
+    def environment(self) -> str:
+        return os.getenv("ENVIRONMENT", "development")
+
+    @property
+    def agent_api_key(self) -> str:
+        return os.getenv("AGENT_API_KEY", "")
+
+    @property
+    def redis_url(self) -> str:
+        return os.getenv("REDIS_URL", "")
+
+    @property
+    def rate_limit_per_minute(self) -> int:
+        return int(os.getenv("RATE_LIMIT_PER_MINUTE", "10"))
+
+    @property
+    def daily_budget_usd(self) -> float:
+        raw = os.getenv("DAILY_BUDGET_USD")
+        if raw is None or raw.strip() == "":
+            raw = os.getenv("MONTHLY_BUDGET_USD", "1.0")
+        return float(raw)
+
+    @property
+    def log_level(self) -> str:
+        return os.getenv("LOG_LEVEL", "INFO").upper()
 
 
 settings = Settings()
+
